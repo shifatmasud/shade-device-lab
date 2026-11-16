@@ -1,0 +1,17 @@
+[
+  { "wait": 3000 },
+  { "mark": "title" },
+  { "tap": [206, 400] },
+  { "press": "Enter" },
+  { "wait": 20000 },
+  { "mark": "play" },
+  { "touchDrag": { "from": [90, 640], "to": [90, 560], "holdMs": 4000 } },
+  { "press": "Space" },
+  { "wait": 500 },
+  { "hold": { "keys": ["KeyW", "KeyL"], "ms": 3000 } },
+  { "mark": "combat" },
+  { "repeat": { "times": 6, "steps": [{ "press": "KeyK" }, { "wait": 350 }] } },
+  { "mark": "camera" },
+  { "touchDrag": { "from": [300, 400], "to": [180, 400], "holdMs": 300 } },
+  { "touchDrag": { "from": [90, 640], "to": [150, 570], "holdMs": 3000 } }
+]

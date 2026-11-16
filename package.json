@@ -1,0 +1,16 @@
+{
+  "name": "shade-device-lab",
+  "version": "0.1.0",
+  "description": "Approximate Shifat's low-end phone and laptop in a cloud browser, then score a web game on load, CPU, GPU work, memory and smoothness.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "profile": "node scripts/profile.mjs",
+    "selftest": "node tests/selftest.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.56.0"
+  }
+}

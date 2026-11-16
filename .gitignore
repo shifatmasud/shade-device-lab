@@ -1,0 +1,7 @@
+node_modules/
+results/
+*.cpuprofile
+trace.json
+# Raw GPU exports can hold device IDs. Keep them out of the repo.
+*about-gpu*.txt
+*-gpu.txt

@@ -1,0 +1,129 @@
+{
+  "id": "phone",
+  "name": "Shifat's phone (Samsung Galaxy M02s, Adreno 506)",
+  "source": "Made from a Chrome 155 GPU page export on Android 10 QP1A.190711.020. Raw export not stored.",
+  "hardware": {
+    "os": "Android 10 QP1A.190711.020",
+    "browser": "Chrome 155",
+    "model": "SM-M025F",
+    "gpu": {
+      "renderer": "ANGLE (Qualcomm, Adreno (TM) 506, OpenGL ES 3.2 V@415.0 (GIT@7677c8b89e Id4b4c8da21 1589356105) (Date:05/13/20))",
+      "vendor": "Google Inc. (Qualcomm)",
+      "glVersion": "OpenGL ES 3.0 (ANGLE 2.1.28853 git hash: 170484eea03a)",
+      "angleBackend": "ANGLE_OPENGLES",
+      "maxMsaaSamples": 4,
+      "maxTextureSize": 4096,
+      "workarounds": {
+        "programDiskCacheDisabled": true,
+        "timestampQueriesDisabled": true,
+        "webglTimerQueryEnabled": false,
+        "msaaIsSlow": false
+      },
+      "webgpu": [
+        {
+          "backend": "OpenGLES",
+          "compatibilityMode": true,
+          "status": "Available"
+        },
+        {
+          "backend": "Vulkan",
+          "compatibilityMode": false,
+          "status": "Blocklisted - crbug.com/40643150: Limited support / testing currently available on Android."
+        }
+      ]
+    },
+    "cpu": {
+      "logicalCores": null
+    },
+    "memory": {
+      "totalRamGb": null,
+      "freeRamMb": 1024
+    },
+    "display": {
+      "cssWidth": 412,
+      "cssHeight": 915,
+      "workWidth": 412,
+      "workHeight": 915,
+      "dpr": 1.75,
+      "refreshHz": null
+    },
+    "notes": [
+      "Chrome turns off the shader disk cache on this GPU (Adreno 4xx/5xx driver bug). Shaders compile again on every visit, so shader count shows up in load time every time.",
+      "WebGL textures are capped at 4096 px.",
+      "MSAA is capped at 4x.",
+      "GPU timer queries are turned off, so GPU timing from inside the page is not reliable here.",
+      "WebGPU only runs in compatibility mode on OpenGL ES. Vulkan WebGPU is blocklisted.",
+      "About 1 GB of RAM is free when the game runs (from Shifat). Total RAM and CPU cores were not in the export."
+    ]
+  },
+  "emulation": {
+    "viewport": {
+      "width": 412,
+      "height": 800
+    },
+    "viewportIsEstimate": true,
+    "screen": {
+      "width": 412,
+      "height": 915
+    },
+    "dpr": 1.75,
+    "isMobile": true,
+    "hasTouch": true,
+    "userAgent": "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",
+    "network": "4g",
+    "cpuThrottleFallback": 6,
+    "heapCapMb": null,
+    "webglShim": {
+      "renderer": "ANGLE (Qualcomm, Adreno (TM) 506, OpenGL ES 3.2 V@415.0 (GIT@7677c8b89e Id4b4c8da21 1589356105) (Date:05/13/20))",
+      "vendor": "Google Inc. (Qualcomm)",
+      "maxTextureSize": 4096,
+      "maxSamples": 4
+    },
+    "navigator": {
+      "hardwareConcurrency": null,
+      "deviceMemory": null
+    },
+    "viewportNote": "The export gives the screen (412 x 915). Chrome bars take some of it, so 412 x 800 is a guess. Run the device check page to get the real size."
+  },
+  "calibration": {
+    "benchMs": null,
+    "measuredAt": null
+  },
+  "targets": {
+    "note": "Starting targets. Change them to fit the project. The device has about 1 GB of free RAM, so the page should stay well under that.",
+    "smooth": {
+      "fpsFloor": 25,
+      "frameBudgetMs": 40,
+      "p95FrameMs": 50,
+      "p99FrameMs": 67,
+      "overBudgetPct": 10,
+      "jitterMs": 8,
+      "hitchesPerMin": 2,
+      "driftPct": 15
+    },
+    "cpu": {
+      "mainThreadBusyPct": 70,
+      "longestTaskMs": 100,
+      "blockingMsPerMin": 1000
+    },
+    "gpu": {
+      "drawCallsP95": 150,
+      "trianglesP95": 250000,
+      "maxCanvasPixels": 329600,
+      "programs": 60,
+      "shaderLinkMs": 2000
+    },
+    "memory": {
+      "jsHeapPeakMb": 200,
+      "gpuEstPeakMb": 200,
+      "combinedPeakMb": 400,
+      "heapGrowthMbPerMin": 5
+    },
+    "load": {
+      "transferMb": 20,
+      "requests": 150,
+      "firstDrawMs": 20000,
+      "timeToSmoothMs": 30000
+    }
+  }
+}

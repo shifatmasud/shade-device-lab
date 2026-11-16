@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device check - shade-device-lab</title>
+<style>
+  body { font: 16px/1.5 Inter, system-ui, sans-serif; background: #0b0b0c; color: #e8e8ea; margin: 0; padding: 24px; max-width: 640px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { color: #a8a8b0; margin: 0 0 16px; }
+  button { font: inherit; padding: 12px 20px; border-radius: 10px; border: 1px solid #c0c0c8; background: #e8e8ea; color: #0b0b0c; cursor: pointer; margin-right: 8px; }
+  button:disabled { opacity: .5; }
+  pre { background: #161618; border: 1px solid #2a2a2e; border-radius: 10px; padding: 14px; white-space: pre-wrap; word-break: break-all; font-size: 13px; }
+  #status { margin: 16px 0; color: #e8e8ea; }
+</style>
+</head>
+<body>
+<h1>Device check</h1>
+<p>This page measures this device so the cloud browser can copy its speed and screen. Close other tabs and apps. Then tap Run. It takes about 10 to 30 seconds.</p>
+<button id="run">Run</button><button id="copy" disabled>Copy result</button>
+<div id="status"></div>
+<pre id="out">No result yet.</pre>
+<script src="bench.js"></script>
+<script>
+function webglInfo() {
+  try {
+    const c = document.createElement('canvas');
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (!gl) return null;
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    return {
+      version: gl.getParameter(gl.VERSION),
+      renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : null,
+      vendor: ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : null,
+      maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+      maxRenderbufferSize: gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),
+      maxSamples: gl.MAX_SAMPLES ? gl.getParameter(gl.MAX_SAMPLES) : null,
+    };
+  } catch (e) { return null; }
+}
+let result = null;
+document.getElementById('run').onclick = async () => {
+  const run = document.getElementById('run');
+  run.disabled = true;
+  document.getElementById('status').textContent = 'Running. Keep this tab open.';
+  await new Promise((r) => setTimeout(r, 300));
+  const scores = [];
+  for (let i = 0; i < 3; i++) { scores.push(sdlBench(5)); await new Promise((r) => setTimeout(r, 200)); }
+  scores.sort((a, b) => a - b);
+  result = {
+    sdlCalibration: 1,
+    benchMs: scores[1],
+    benchRuns: scores,
+    measuredAt: new Date().toISOString(),
+    hardwareConcurrency: navigator.hardwareConcurrency || null,
+    deviceMemory: navigator.deviceMemory || null,
+    dpr: window.devicePixelRatio,
+    screen: { width: screen.width, height: screen.height },
+    viewport: { width: window.innerWidth, height: window.innerHeight },
+    userAgent: navigator.userAgent,
+    webgl: webglInfo(),
+  };
+  document.getElementById('out').textContent = JSON.stringify(result, null, 2);
+  document.getElementById('status').textContent = 'Done. Tap Copy result and send it to your agent.';
+  document.getElementById('copy').disabled = false;
+  run.disabled = false;
+};
+document.getElementById('copy').onclick = async () => {
+  const text = JSON.stringify(result);
+  try { await navigator.clipboard.writeText(text); document.getElementById('status').textContent = 'Copied.'; }
+  catch (e) { document.getElementById('status').textContent = 'Copy failed. Select the text below and copy it.'; }
+};
+</script>
+</body>
+</html>

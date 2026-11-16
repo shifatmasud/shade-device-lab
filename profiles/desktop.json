@@ -1,0 +1,129 @@
+{
+  "id": "desktop",
+  "name": "Shifat's laptop (Intel UHD Graphics 600, 3 GB RAM)",
+  "source": "Made from a Edge 155 GPU page export on Windows NT 10.0.19045.7663. Raw export not stored.",
+  "hardware": {
+    "os": "Windows NT 10.0.19045.7663",
+    "browser": "Edge 155",
+    "model": null,
+    "gpu": {
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 600 (0x00003185) Direct3D11 vs_5_0 ps_5_0, D3D11-27.20.100.8681)",
+      "vendor": "Google Inc. (Intel)",
+      "glVersion": "OpenGL ES 3.0 (ANGLE 2.1.48255 git hash: 0b3540a71fa0)",
+      "angleBackend": "ANGLE_D3D11",
+      "maxMsaaSamples": 4,
+      "maxTextureSize": null,
+      "workarounds": {
+        "programDiskCacheDisabled": false,
+        "timestampQueriesDisabled": false,
+        "webglTimerQueryEnabled": true,
+        "msaaIsSlow": true
+      },
+      "webgpu": [
+        {
+          "backend": "D3D12",
+          "compatibilityMode": false,
+          "status": "Available"
+        },
+        {
+          "backend": "D3D11",
+          "compatibilityMode": false,
+          "status": "Blocklisted - crbug.com/41479539: D3D11 backend not fully implemented."
+        }
+      ]
+    },
+    "cpu": {
+      "logicalCores": 2
+    },
+    "memory": {
+      "totalRamGb": 3,
+      "freeRamMb": 1024
+    },
+    "display": {
+      "cssWidth": 1366,
+      "cssHeight": 768,
+      "workWidth": 1366,
+      "workHeight": 728,
+      "dpr": 1,
+      "refreshHz": 60
+    },
+    "notes": [
+      "3 GB RAM total, about 1 GB free when the game runs (free RAM from Shifat).",
+      "2 logical CPU cores.",
+      "Intel Gen 9 integrated GPU, WebGL through ANGLE on Direct3D 11.",
+      "MSAA is capped at 4x and marked slow on this GPU.",
+      "Screen 1366 x 768 at pixel ratio 1, 60 Hz.",
+      "WebGPU available on Direct3D 12."
+    ]
+  },
+  "emulation": {
+    "viewport": {
+      "width": 1366,
+      "height": 625
+    },
+    "viewportIsEstimate": true,
+    "screen": {
+      "width": 1366,
+      "height": 768
+    },
+    "dpr": 1,
+    "isMobile": false,
+    "hasTouch": false,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0",
+    "network": "wifi",
+    "cpuThrottleFallback": 4,
+    "heapCapMb": null,
+    "webglShim": {
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 600 (0x00003185) Direct3D11 vs_5_0 ps_5_0, D3D11-27.20.100.8681)",
+      "vendor": "Google Inc. (Intel)",
+      "maxTextureSize": null,
+      "maxSamples": 4
+    },
+    "navigator": {
+      "hardwareConcurrency": 2,
+      "deviceMemory": null
+    },
+    "viewportNote": "Screen is 1366 x 768 with a 40 px taskbar. Edge bars take about 100 px more, so 1366 x 625 is a guess. Run the device check page to get the real size."
+  },
+  "calibration": {
+    "benchMs": null,
+    "measuredAt": null
+  },
+  "targets": {
+    "note": "Starting targets. Change them to fit the project. The device has about 1 GB of free RAM, so the page should stay well under that.",
+    "smooth": {
+      "fpsFloor": 30,
+      "frameBudgetMs": 33.3,
+      "p95FrameMs": 40,
+      "p99FrameMs": 50,
+      "overBudgetPct": 10,
+      "jitterMs": 6,
+      "hitchesPerMin": 2,
+      "driftPct": 15
+    },
+    "cpu": {
+      "mainThreadBusyPct": 70,
+      "longestTaskMs": 100,
+      "blockingMsPerMin": 1000
+    },
+    "gpu": {
+      "drawCallsP95": 250,
+      "trianglesP95": 500000,
+      "maxCanvasPixels": 853750,
+      "programs": 80,
+      "shaderLinkMs": 1500
+    },
+    "memory": {
+      "jsHeapPeakMb": 200,
+      "gpuEstPeakMb": 200,
+      "combinedPeakMb": 400,
+      "heapGrowthMbPerMin": 5
+    },
+    "load": {
+      "transferMb": 20,
+      "requests": 150,
+      "firstDrawMs": 10000,
+      "timeToSmoothMs": 20000
+    }
+  }
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>shade-device-lab self-test</title>
+<style>html,body{margin:0;height:100%;background:#000}canvas{width:100%;height:100%;display:block}</style></head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// Known workload, so the profiler's counts can be checked:
+//   ?draws=N   N draw calls per frame, 2 triangles each (default 200)
+//   ?block=MS  a main-thread block of MS ms every 2 seconds (default 0)
+//   ?leak=1    keep 1 MB more JS memory every second
+//   ?dpr=X     canvas pixel ratio (default: device pixel ratio)
+const q = new URLSearchParams(location.search);
+const DRAWS = Number(q.get('draws') || 200), BLOCK = Number(q.get('block') || 0), LEAK = q.get('leak') === '1';
+const DPR = Number(q.get('dpr') || devicePixelRatio);
+const c = document.getElementById('c');
+const gl = c.getContext('webgl2');
+function resize() { c.width = Math.round(innerWidth * DPR); c.height = Math.round(innerHeight * DPR); gl.viewport(0, 0, c.width, c.height); }
+resize(); addEventListener('resize', resize);
+const vs = `#version 300 es
+in vec2 p; uniform vec2 o; out vec2 uv; void main(){ uv=p; gl_Position=vec4(p*0.05+o,0.,1.); }`;
+const fs = `#version 300 es
+precision mediump float; in vec2 uv; uniform sampler2D t; out vec4 col; void main(){ col=texture(t,uv*.5+.5); }`;
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
+if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, 1,1, -1,-1, 1,1, -1,1]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+const tex = gl.createTexture();
+gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+const px = new Uint8Array(1024 * 1024 * 4); for (let i = 0; i < px.length; i++) px[i] = (i * 31) & 255;
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1024, 1024, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+const big = gl.createTexture(); // 8192 px wide texture: over the phone's 4096 limit
+gl.bindTexture(gl.TEXTURE_2D, big);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 8192, 4, 0, gl.RED, gl.UNSIGNED_BYTE, null);
+gl.bindTexture(gl.TEXTURE_2D, tex);
+const uo = gl.getUniformLocation(prog, 'o');
+const keep = [];
+let lastBlock = 0, lastLeak = 0;
+function frame(t) {
+  if (BLOCK && t - lastBlock > 2000) { lastBlock = t; const e = performance.now() + BLOCK; while (performance.now() < e) {} }
+  if (LEAK && t - lastLeak > 1000) { lastLeak = t; keep.push(new Array(131072).fill(Math.random())); }
+  gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+  for (let i = 0; i < DRAWS; i++) { gl.uniform2f(uo, Math.sin(i * 1.7 + t / 1000) * 0.9, Math.cos(i * 2.3) * 0.9); gl.drawArrays(gl.TRIANGLES, 0, 6); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__selftest = { draws: DRAWS, trisPerFrame: DRAWS * 2, textureMbAtLeast: 4 + 0.03 };
+</script>
+</body>
+</html>
