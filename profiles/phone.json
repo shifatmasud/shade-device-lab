@@ -125,5 +125,15 @@
       "firstDrawMs": 20000,
       "timeToSmoothMs": 30000
     }
-  }
+  },
+  "gpuPrior": {
+    "basis": "Spec-based guess, not measured. Adreno 506 in the Snapdragon 450: 57.6 to 115 GFLOPS FP32 depending on clock (spec sites disagree). Reference shader is about 200 FP32 ops per pixel at about 40% efficiency. Draw-call and upload costs are rough guesses for Chrome on Android with an old OpenGL ES driver. Treat as x3 either way until the device GPU test is saved.",
+    "coefficients": {
+      "msPerRefMP": 5.8,
+      "msPerMTri": 6,
+      "msPerDraw": 0.06,
+      "msPerUploadMB": 2
+    }
+  },
+  "gpuCalibration": null
 }

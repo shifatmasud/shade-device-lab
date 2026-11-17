@@ -125,5 +125,15 @@
       "firstDrawMs": 10000,
       "timeToSmoothMs": 20000
     }
-  }
+  },
+  "gpuPrior": {
+    "basis": "Spec-based guess, not measured. Intel UHD Graphics 600 (Gemini Lake): 12 EUs at up to 650 MHz (Intel ARK), 16 FP32 ops per EU per clock, about 125 GFLOPS. Reference shader is about 200 FP32 ops per pixel at about 40% efficiency. Draw-call and upload costs are rough guesses for Chrome or Edge on Direct3D 11 with a 2-core CPU and shared memory. Treat as x3 either way until the device GPU test is saved.",
+    "coefficients": {
+      "msPerRefMP": 4,
+      "msPerMTri": 5,
+      "msPerDraw": 0.03,
+      "msPerUploadMB": 0.8
+    }
+  },
+  "gpuCalibration": null
 }

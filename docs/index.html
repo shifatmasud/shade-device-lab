@@ -16,11 +16,12 @@
 </head>
 <body>
 <h1>Device check</h1>
-<p>This page measures this device so the cloud browser can copy its speed and screen. Close other tabs and apps. Then tap Run. It takes about 10 to 30 seconds.</p>
+<p>This page measures this device so the cloud browser can copy its speed and screen. Close other tabs and apps. Then tap Run. It takes about 30 to 90 seconds. It checks CPU speed first, then four small GPU tests (pixels, triangles, draw calls, uploads). Keep the phone plugged in and the screen on.</p>
 <button id="run">Run</button><button id="copy" disabled>Copy result</button>
 <div id="status"></div>
 <pre id="out">No result yet.</pre>
 <script src="bench.js"></script>
+<script src="gpubench.js"></script>
 <script>
 function webglInfo() {
   try {
@@ -47,6 +48,9 @@ document.getElementById('run').onclick = async () => {
   const scores = [];
   for (let i = 0; i < 3; i++) { scores.push(sdlBench(5)); await new Promise((r) => setTimeout(r, 200)); }
   scores.sort((a, b) => a - b);
+  let gpuBench = null;
+  try { gpuBench = await sdlGpuBench({ onStatus: (t) => { document.getElementById('status').textContent = t + '. Keep this tab open.'; } }); }
+  catch (e) { gpuBench = { error: String(e && e.message || e) }; }
   result = {
     sdlCalibration: 1,
     benchMs: scores[1],
@@ -59,6 +63,7 @@ document.getElementById('run').onclick = async () => {
     viewport: { width: window.innerWidth, height: window.innerHeight },
     userAgent: navigator.userAgent,
     webgl: webglInfo(),
+    gpuBench,
   };
   document.getElementById('out').textContent = JSON.stringify(result, null, 2);
   document.getElementById('status').textContent = 'Done. Tap Copy result and send it to your agent.';

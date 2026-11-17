@@ -26,5 +26,10 @@ if (cal.dpr) prof.emulation.dpr = cal.dpr;
 if (cal.hardwareConcurrency) { prof.emulation.navigator.hardwareConcurrency = cal.hardwareConcurrency; prof.hardware.cpu.logicalCores = cal.hardwareConcurrency; }
 if (cal.deviceMemory) prof.emulation.navigator.deviceMemory = cal.deviceMemory;
 if (cal.webgl && cal.webgl.maxTextureSize) prof.emulation.webglShim.maxTextureSize = cal.webgl.maxTextureSize;
+// GPU micro-benchmark from the same page. estimate.mjs uses it instead of the spec-based guess.
+if (cal.gpuBench && cal.gpuBench.coefficients) {
+  prof.gpuCalibration = { source: 'measured on the real device (docs/gpubench.js)', renderer: cal.gpuBench.renderer || null, measuredAt: cal.gpuBench.measuredAt || cal.measuredAt || null, coefficients: cal.gpuBench.coefficients };
+  delete prof.fpsAnchor; // an old anchor was fitted to the old GPU numbers
+} else if (cal.gpuBench && cal.gpuBench.error) console.warn(`GPU test failed on the device: ${cal.gpuBench.error}`);
 fs.writeFileSync(file, JSON.stringify(prof, null, 2) + '\n');
-console.log(`Saved to ${file}: device benchmark ${cal.benchMs} ms, viewport ${prof.emulation.viewport.width}x${prof.emulation.viewport.height}, cores ${prof.emulation.navigator.hardwareConcurrency ?? 'unknown'}`);
+console.log(`Saved to ${file}: device benchmark ${cal.benchMs} ms, viewport ${prof.emulation.viewport.width}x${prof.emulation.viewport.height}, cores ${prof.emulation.navigator.hardwareConcurrency ?? 'unknown'}, GPU test ${prof.gpuCalibration ? 'saved' : 'not in this result'}`);

@@ -20,6 +20,7 @@
     gl: {
       contexts: 0, draws: 0, tris: 0, programs: 0, linkCount: 0, linkMs: 0, compileMs: 0,
       texBytes: 0, bufBytes: 0, rbBytes: 0, textures: 0, oversizeTextures: 0, largestTexture: 0,
+      upBytes: 0, // bytes sent CPU -> GPU (texture and buffer uploads), for the GPU estimate
     },
     canvases: new Set(),
     mark(name) { const t = now(); S.marks.push({ name, t }); return t; },
@@ -41,13 +42,13 @@
   });
 
   // ---- Frame sampler: one rAF loop, registered first, so each callback sees the previous frame's GL work.
-  let prevDraws = 0, prevTris = 0;
+  let prevDraws = 0, prevTris = 0, prevUp = 0;
   function loop(t) {
     const g = S.gl;
     let px = 0;
     for (const c of S.canvases) { const p = (c.width || 0) * (c.height || 0); if (p > px) px = p; }
-    if (S.frames.length < MAX_FRAMES) S.frames.push([Math.round(t * 10) / 10, g.draws - prevDraws, g.tris - prevTris, px]);
-    prevDraws = g.draws; prevTris = g.tris;
+    if (S.frames.length < MAX_FRAMES) S.frames.push([Math.round(t * 10) / 10, g.draws - prevDraws, g.tris - prevTris, px, g.upBytes - prevUp]);
+    prevDraws = g.draws; prevTris = g.tris; prevUp = g.upBytes;
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
@@ -154,6 +155,8 @@
     wrap('bindTexture', (orig) => function (target, tex) { st(this).tex[st(this).unit + ':' + target] = tex; return orig.apply(this, arguments); });
     wrap('texImage2D', (orig) => function (target, level, ifmt) {
       const r = orig.apply(this, arguments);
+      { let uw, uh, ut; if (arguments.length === 6) { [uw, uh] = srcSize(arguments[5]); ut = arguments[4]; } else { uw = arguments[3]; uh = arguments[4]; ut = arguments[7]; }
+        if (arguments.length === 6 || arguments[8] != null) S.gl.upBytes += (uw * uh * bpp(ifmt, ut)) || 0; }
       if (level === 0) {
         let w, h, fmt, type;
         if (arguments.length === 6) { [w, h] = srcSize(arguments[5]); fmt = arguments[3]; type = arguments[4]; }
@@ -166,6 +169,7 @@
     });
     wrap('texImage3D', (orig) => function (target, level, ifmt, w, h, d, border, fmt, type) {
       const r = orig.apply(this, arguments);
+      if (arguments[9] != null) S.gl.upBytes += (w * h * d * bpp(ifmt, type)) || 0;
       if (level === 0) setTexBytes(boundTex(this, target), 'f', w * h * d * bpp(ifmt, type), Math.max(w, h));
       return r;
     });
@@ -190,6 +194,31 @@
       }
       return r;
     });
+    // Per-frame uploads (texture streaming, video, dynamic buffers). Sizes are estimates from format and type.
+    wrap('texSubImage2D', (orig) => function (target, level) {
+      const r = orig.apply(this, arguments);
+      let w, h, fmt, type;
+      if (arguments.length === 7) { [w, h] = srcSize(arguments[6]); fmt = arguments[4]; type = arguments[5]; }
+      else { w = arguments[4]; h = arguments[5]; fmt = arguments[6]; type = arguments[7]; }
+      S.gl.upBytes += (w * h * bpp(fmt, type)) || 0;
+      return r;
+    });
+    wrap('texSubImage3D', (orig) => function (target, level, x, y, z, w, h, d, fmt, type) {
+      const r = orig.apply(this, arguments);
+      S.gl.upBytes += (w * h * d * bpp(fmt, type)) || 0;
+      return r;
+    });
+    wrap('compressedTexSubImage2D', (orig) => function () {
+      const r = orig.apply(this, arguments);
+      const data = arguments[8]; S.gl.upBytes += (data && data.byteLength) || 0;
+      return r;
+    });
+    wrap('bufferSubData', (orig) => function (target, dst, data, srcOffset, length) {
+      const r = orig.apply(this, arguments);
+      const bpe = (data && data.BYTES_PER_ELEMENT) || 1;
+      S.gl.upBytes += length ? length * bpe : data ? Math.max(0, (data.byteLength || 0) - (srcOffset || 0) * bpe) : 0;
+      return r;
+    });
     wrap('generateMipmap', (orig) => function (target) {
       const tex = boundTex(this, target);
       const info = tex && texInfo.get(tex);
@@ -209,6 +238,7 @@
       if (buf) {
         let bytes = typeof data === 'number' ? data : data ? data.byteLength || 0 : 0;
         if (length) bytes = length * (data && data.BYTES_PER_ELEMENT ? data.BYTES_PER_ELEMENT : 1);
+        if (typeof data !== 'number') S.gl.upBytes += bytes;
         const old = bufInfo.get(buf) || 0;
         bufInfo.set(buf, bytes);
         S.gl.bufBytes += bytes - old;

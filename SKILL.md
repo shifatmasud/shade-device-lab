@@ -1,6 +1,6 @@
 ---
 name: shade-device-lab
-description: Use when you need to check how a web game or 3D site (like Shade Verse) loads and runs on Shifat's low-end phone or laptop. Runs the page in a cloud Chromium set up like the device, plays it with scripted input, and scores load, CPU, GPU work, memory and smoothness against targets.
+description: Use when you need to check how a web game or 3D site (like Shade Verse) loads and runs on Shifat's low-end phone or laptop. Runs the page in a cloud Chromium set up like the device, plays it with scripted input, scores load, CPU, GPU work, memory and smoothness against targets, and gives an FPS estimate range for the real device (always labeled as an estimate, never as measured FPS).
 ---
 
 # Shade device lab
@@ -44,7 +44,7 @@ One fact matters a lot on the phone: Chrome turns off the shader disk cache on A
 
 Say this when you report results:
 
-- **GPU speed.** The cloud has no GPU. WebGL runs on SwiftShader, a software renderer on the CPU. Frame times are rough and marked low confidence. Counted GPU work (draw calls, triangles, pixels, textures, programs) is exact.
+- **GPU speed.** The cloud has no GPU. WebGL runs on SwiftShader, a software renderer on the CPU. The cloud's own frame times and FPS say nothing about the device. Counted GPU work (draw calls, triangles, pixels, uploads, textures, programs) is exact. For a device FPS number, use the estimate below, and call it an estimate.
 - **Real CPU behavior.** The slowdown is one factor for the main thread. It does not copy cores, caches, or a phone slowing down when hot.
 - **Real memory pressure.** The cloud machine has lots of RAM. Android may kill the tab long before the numbers here look bad.
 - **Battery, power and temperature.** Not measured.
@@ -119,13 +119,58 @@ A JSON list of steps, run in order. A `mark` starts a new phase in the report. P
 
 Shade Verse controls: W A S D move, Space jump, hold L to swing, K for melee, arrow keys turn the camera. The phone has a touch pad. The touch positions in `examples/shade-verse-phone.json` are guesses: check a `--screenshots` run and fix them.
 
-## Calibrate the real devices (makes CPU numbers much better)
+## Calibrate the real devices (makes CPU and GPU numbers much better)
 
 1. On the phone or laptop, open https://shifatmasud.github.io/shade-device-lab/ (or `docs/index.html`).
 2. Close other tabs. Tap Run. Tap Copy result.
 3. Save it: `node scripts/calibrate-apply.mjs phone '<pasted JSON>'`
 
-This saves the device's CPU benchmark, real visible viewport, core count and texture limit into the profile. After that, `--cpu auto` matches the device's single-thread speed, and the report says "calibrated".
+This saves the device's CPU benchmark, GPU test costs, real visible viewport, core count and texture limit into the profile. After that, `--cpu auto` matches the device's single-thread speed, and the report says "calibrated".
+
+## Estimate device FPS (an estimate, not a measurement)
+
+The cloud FPS is SwiftShader FPS. Do not scale it by one number: SwiftShader is slow at different things than a phone GPU. `scripts/estimate.mjs` splits each frame into work types and prices each one with the device's own costs.
+
+```bash
+node scripts/profile.mjs --url https://shade-verse.vercel.app --device phone --actions examples/shade-verse-phone.json --out results/sv-phone
+node scripts/estimate.mjs --run results/sv-phone          # writes estimate.md and estimate.json in that folder
+```
+
+How it works:
+
+1. **Count the work (exact).** `probe.js` counts per frame: draw calls, triangles, canvas pixels and upload bytes (texture and buffer uploads).
+2. **Measure the cloud GPU time.** SwiftShader draws on CPU threads in Chrome's GPU process, so the GPU process CPU time per frame is the cloud's GPU time. It is read from Chrome's process info (`SystemInfo.getProcessInfo`).
+3. **Price the cloud.** `scripts/gpu-bench.mjs` runs `docs/gpubench.js` in the cloud browser: cost per draw call, per million triangles, per uploaded MB, and per "reference megapixel" (1 million pixels of a fixed shader with about 200 math ops and one texture read). Cached in `results/host-gpubench.json` per machine.
+4. **Find the shading work.** Cloud GPU time minus draws, triangles and uploads, divided by the reference megapixel cost, gives the game's shading work in reference megapixels per frame. This covers shader cost, overdraw, shadow maps and post passes together. It is a ratio, so it carries over between devices better than raw time.
+5. **Price the device.** The same four costs on the device: measured by the device check page if saved (`gpuCalibration` in the profile), else a spec-based guess (`gpuPrior`). The guesses come from published specs: Adreno 506 at 57.6 to 115 GFLOPS (spec sites disagree), Intel UHD 600 with 12 EUs at up to 650 MHz (Intel ARK).
+6. **CPU side.** Main-thread time per frame from the run, which is already slowed to the device's speed by Chrome's CPU throttling.
+7. **Add them up.** CPU and GPU run in parallel, so the likely frame time is the larger of the two. Best case uses the low ends of both bands. Worst case adds CPU and GPU (no overlap, for example when the page waits on the GPU). FPS is capped at the screen's refresh rate.
+
+What CPU throttling can and cannot do: it slows the page's main thread (and its workers) by one factor so JavaScript runs at about the device's speed. It does not slow the GPU process, the compositor, SwiftShader, memory bandwidth, or thermal slowdown, and it does not copy core count or caches. That is why the GPU side needs its own costs.
+
+Error bands (multipliers on the central value):
+
+| What is known | GPU band | CPU band | Confidence |
+|---|---|---|---|
+| Spec guesses only (now) | x0.33 to x3 | x0.5 to x2 | low |
+| Device check page saved (CPU and GPU tests) | x0.6 to x1.7 | x0.8 to x1.25 | low to medium |
+| Plus one real FPS reading (anchor) | x0.8 to x1.25 on the total | | medium, for similar scenes |
+
+Known weak spots: heavy vertex shaders (skinning) are priced as shading work; tile-based phone GPUs pay less for overdraw and more for render-target switches than SwiftShader; the cloud CPU is shared by the throttled page and SwiftShader; drivers can cut quality or stall in ways no model sees. Shadow, post and resolution changes move the estimate in the right direction, which is what it is best for.
+
+### Make it real
+
+1. Run the device check page on the device (it now runs the GPU tests too) and save it with `calibrate-apply.mjs`. This fills `gpuCalibration` and the CPU calibration.
+2. Read the FPS the game shows on the device, in the same scene and quality tier as the cloud run (Shade Verse: add `?debug`). Then save it:
+   `node scripts/anchor.mjs --device phone --estimate results/sv-phone/estimate.json --fps 18 --where "city start"`
+   This saves `fpsAnchor` in the profile. A new device GPU test clears it.
+
+### How to report it
+
+- Always write **"estimated FPS"** with the range, the confidence and the GPU cost source. Example: "Estimated 8 FPS on the phone (range 2 to 17, low confidence, spec-based GPU costs)."
+- Only a number read on the device itself is **"measured FPS"**. Say where it came from (the `?debug` overlay, DevTools on the device).
+- Never report the cloud FPS from `result.json` as device FPS.
+- Use the parts (shading, draw calls, triangles, uploads, CPU) to choose what to fix first. Re-run after each fix and compare.
 
 ## Add another device
 
@@ -144,4 +189,4 @@ Targets live in each profile under `targets`. They are starting goals, not measu
 3. Fix one thing. Run again with the same device, actions and hold time.
 4. Compare the two `result.json` files. Counted numbers should move clearly. Timing numbers can wobble by 10 to 20% between runs, so run twice before you trust a small change.
 5. Run on a quiet machine. Another heavy job on the same machine slows the cloud browser and makes timings wrong.
-6. When reporting, give the numbers, the confidence, and the limits above. Never say the result is what the real phone does.
+6. When reporting, give the numbers, the confidence, and the limits above. Never say the result is what the real phone does. Device FPS from `estimate.mjs` is an estimate; only a reading on the device is measured.
