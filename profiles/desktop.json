@@ -7,12 +7,12 @@
     "browser": "Edge 155",
     "model": null,
     "gpu": {
-      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 600 (0x00003185) Direct3D11 vs_5_0 ps_5_0, D3D11-27.20.100.8681)",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 600 (0x00003185) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "vendor": "Google Inc. (Intel)",
-      "glVersion": "OpenGL ES 3.0 (ANGLE 2.1.48255 git hash: 0b3540a71fa0)",
+      "glVersion": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
       "angleBackend": "ANGLE_D3D11",
-      "maxMsaaSamples": 4,
-      "maxTextureSize": null,
+      "maxMsaaSamples": 16,
+      "maxTextureSize": 16384,
       "workarounds": {
         "programDiskCacheDisabled": false,
         "timestampQueriesDisabled": false,
@@ -42,8 +42,8 @@
     "display": {
       "cssWidth": 1366,
       "cssHeight": 768,
-      "workWidth": 1366,
-      "workHeight": 728,
+      "workWidth": 1304,
+      "workHeight": 636,
       "dpr": 1,
       "refreshHz": 60
     },
@@ -58,10 +58,10 @@
   },
   "emulation": {
     "viewport": {
-      "width": 1366,
-      "height": 625
+      "width": 1304,
+      "height": 636
     },
-    "viewportIsEstimate": true,
+    "viewportIsEstimate": false,
     "screen": {
       "width": 1366,
       "height": 768
@@ -69,25 +69,30 @@
     "dpr": 1,
     "isMobile": false,
     "hasTouch": false,
-    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
     "network": "wifi",
     "cpuThrottleFallback": 4,
     "heapCapMb": null,
     "webglShim": {
-      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 600 (0x00003185) Direct3D11 vs_5_0 ps_5_0, D3D11-27.20.100.8681)",
+      "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 600 (0x00003185) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "vendor": "Google Inc. (Intel)",
-      "maxTextureSize": null,
-      "maxSamples": 4
+      "maxTextureSize": 16384,
+      "maxSamples": 16
     },
     "navigator": {
       "hardwareConcurrency": 2,
-      "deviceMemory": null
+      "deviceMemory": 4
     },
     "viewportNote": "Screen is 1366 x 768 with a 40 px taskbar. Edge bars take about 100 px more, so 1366 x 625 is a guess. Run the device check page to get the real size."
   },
   "calibration": {
-    "benchMs": null,
-    "measuredAt": null
+    "benchMs": 712.6,
+    "benchRuns": [
+      706.5,
+      712.6,
+      748.6
+    ],
+    "measuredAt": "2026-12-05T00:36:25.711Z"
   },
   "targets": {
     "note": "Starting targets. Change them to fit the project. The device has about 1 GB of free RAM, so the page should stay well under that.",
@@ -135,5 +140,15 @@
       "msPerUploadMB": 0.8
     }
   },
-  "gpuCalibration": null
+  "gpuCalibration": {
+    "source": "measured on the real device (docs/gpubench.js)",
+    "renderer": "ANGLE (Intel, Intel(R) UHD Graphics 600 (0x00003185) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "measuredAt": "2026-12-05T00:36:25.703Z",
+    "coefficients": {
+      "msPerRefMP": 3.3528,
+      "msPerMTri": 15.75,
+      "msPerDraw": 0.025,
+      "msPerUploadMB": 1.0938
+    }
+  }
 }
