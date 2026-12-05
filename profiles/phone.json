@@ -33,7 +33,7 @@
       ]
     },
     "cpu": {
-      "logicalCores": null
+      "logicalCores": 8
     },
     "memory": {
       "totalRamGb": null,
@@ -58,10 +58,10 @@
   },
   "emulation": {
     "viewport": {
-      "width": 412,
-      "height": 800
+      "width": 980,
+      "height": 1869
     },
-    "viewportIsEstimate": true,
+    "viewportIsEstimate": false,
     "screen": {
       "width": 412,
       "height": 915
@@ -80,14 +80,19 @@
       "maxSamples": 4
     },
     "navigator": {
-      "hardwareConcurrency": null,
-      "deviceMemory": null
+      "hardwareConcurrency": 8,
+      "deviceMemory": 4
     },
     "viewportNote": "The export gives the screen (412 x 915). Chrome bars take some of it, so 412 x 800 is a guess. Run the device check page to get the real size."
   },
   "calibration": {
-    "benchMs": null,
-    "measuredAt": null
+    "benchMs": 858.2,
+    "benchRuns": [
+      853.9,
+      858.2,
+      863.1
+    ],
+    "measuredAt": "2026-12-05T00:16:28.638Z"
   },
   "targets": {
     "note": "Starting targets. Change them to fit the project. The device has about 1 GB of free RAM, so the page should stay well under that.",
@@ -109,7 +114,7 @@
     "gpu": {
       "drawCallsP95": 150,
       "trianglesP95": 250000,
-      "maxCanvasPixels": 329600,
+      "maxCanvasPixels": 1831620,
       "programs": 60,
       "shaderLinkMs": 2000
     },
@@ -135,5 +140,15 @@
       "msPerUploadMB": 2
     }
   },
-  "gpuCalibration": null
+  "gpuCalibration": {
+    "source": "measured on the real device (docs/gpubench.js)",
+    "renderer": "ANGLE (Qualcomm, Adreno (TM) 506, OpenGL ES 3.2)",
+    "measuredAt": "2026-12-05T00:16:28.634Z",
+    "coefficients": {
+      "msPerRefMP": 10.848,
+      "msPerMTri": 7.4375,
+      "msPerDraw": 0.0095,
+      "msPerUploadMB": 2.1234
+    }
+  }
 }
