@@ -7,7 +7,7 @@ Quick start:
 ```bash
 bash scripts/setup.sh
 npm run selftest
-node scripts/profile.mjs --url <page> --device phone --actions examples/shade-verse-phone.json --hold 30
+node scripts/profile.mjs --url <page> --device phone --hold 30
 ```
 
 Rules:
@@ -26,5 +26,4 @@ Files:
 - `scripts/calibrate-apply.mjs`: saves a device check result into a profile
 - `docs/index.html`, `docs/bench.js`: the device check page and its benchmark
 - `profiles/`: device profiles with targets
-- `examples/`: actions files for Shade Verse
 - `tests/`: self-test page and checks

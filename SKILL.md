@@ -1,6 +1,6 @@
 ---
 name: shade-device-lab
-description: Use when you need to check how a web game or 3D site (like Shade Verse) loads and runs on Shifat's low-end phone or laptop. Runs the page in a cloud Chromium set up like the device, plays it with scripted input, scores load, CPU, GPU work, memory and smoothness against targets, and gives an FPS estimate range for the real device (always labeled as an estimate, never as measured FPS).
+description: Use when you need to check how any web game, 3D site or web app loads and runs on Shifat's low-end phone or laptop. Runs the page in a cloud Chromium set up like the device, plays it with scripted input, scores load, CPU, GPU work, memory and smoothness against targets, and gives an FPS estimate range for the real device (always labeled as an estimate, never as measured FPS).
 ---
 
 # Shade device lab
@@ -67,13 +67,12 @@ The self-test runs a page with a known workload and checks that the counts come 
 ## Run it
 
 ```bash
-# Phone, Shade Verse, with scripted play
-node scripts/profile.mjs --url https://shade-verse.vercel.app --device phone \
-  --actions examples/shade-verse-phone.json --hold 30 --cpu-profile
+# Phone, with your own scripted play (optional)
+node scripts/profile.mjs --url <page> --device phone \
+  --actions my-actions.json --hold 30 --cpu-profile
 
-# Laptop
-node scripts/profile.mjs --url https://shade-verse.vercel.app --device desktop \
-  --actions examples/shade-verse-desktop.json --hold 30
+# Laptop, no script
+node scripts/profile.mjs --url <page> --device desktop --hold 30
 ```
 
 Output goes to `results/<device>-<time>/`:
@@ -117,7 +116,7 @@ A JSON list of steps, run in order. A `mark` starts a new phase in the report. P
 | wait for code | `{"waitFor": "document.querySelector('canvas')", "timeout": 60000}` |
 | repeat | `{"repeat": {"times": 5, "steps": [...]}}` |
 
-Shade Verse controls: W A S D move, Space jump, hold L to swing, K for melee, arrow keys turn the camera. The phone has a touch pad. The touch positions in `examples/shade-verse-phone.json` are guesses: check a `--screenshots` run and fix them.
+Write the actions file for the page you test. Use 0 to 1 positions so taps follow the profile's real viewport. Check a `--screenshots` run to place touch controls.
 
 ## Calibrate the real devices (makes CPU and GPU numbers much better)
 
@@ -132,8 +131,8 @@ This saves the device's CPU benchmark, GPU test costs, real visible viewport, co
 The cloud FPS is SwiftShader FPS. Do not scale it by one number: SwiftShader is slow at different things than a phone GPU. `scripts/estimate.mjs` splits each frame into work types and prices each one with the device's own costs.
 
 ```bash
-node scripts/profile.mjs --url https://shade-verse.vercel.app --device phone --actions examples/shade-verse-phone.json --out results/sv-phone
-node scripts/estimate.mjs --run results/sv-phone          # writes estimate.md and estimate.json in that folder
+node scripts/profile.mjs --url <page> --device phone --out results/phone-run
+node scripts/estimate.mjs --run results/phone-run          # writes estimate.md and estimate.json in that folder
 ```
 
 How it works:
@@ -161,14 +160,14 @@ Known weak spots: heavy vertex shaders (skinning) are priced as shading work; ti
 ### Make it real
 
 1. Run the device check page on the device (it now runs the GPU tests too) and save it with `calibrate-apply.mjs`. This fills `gpuCalibration` and the CPU calibration.
-2. Read the FPS the game shows on the device, in the same scene and quality tier as the cloud run (Shade Verse: add `?debug`). Then save it:
-   `node scripts/anchor.mjs --device phone --estimate results/sv-phone/estimate.json --fps 18 --where "city start"`
+2. Read the FPS the game shows on the device, in the same scene and quality tier as the cloud run (the page's own FPS overlay or DevTools on the device). Then save it:
+   `node scripts/anchor.mjs --device phone --estimate results/phone-run/estimate.json --fps 18 --where "heaviest scene"`
    This saves `fpsAnchor` in the profile. A new device GPU test clears it.
 
 ### How to report it
 
 - Always write **"estimated FPS"** with the range, the confidence and the GPU cost source. Example: "Estimated 8 FPS on the phone (range 2 to 17, low confidence, spec-based GPU costs)."
-- Only a number read on the device itself is **"measured FPS"**. Say where it came from (the `?debug` overlay, DevTools on the device).
+- Only a number read on the device itself is **"measured FPS"**. Say where it came from (the page's FPS overlay, DevTools on the device).
 - Never report the cloud FPS from `result.json` as device FPS.
 - Use the parts (shading, draw calls, triangles, uploads, CPU) to choose what to fix first. Re-run after each fix and compare.
 
@@ -180,7 +179,7 @@ Known weak spots: heavy vertex shaders (skinning) are priced as shading work; ti
 
 ## Targets
 
-Targets live in each profile under `targets`. They are starting goals, not measured device limits. Edit them for the project. The 25 FPS floor on the phone and canvas pixels at pixel ratio 1 come from Shifat's own goal for Shade Verse. The memory targets keep heap plus GPU memory under 400 MB, well under the 1 GB that is free.
+Targets live in each profile under `targets`. They are starting goals, not measured device limits. Edit them for the project. The 25 FPS floor on the phone and canvas pixels at pixel ratio 1 are Shifat's own starting goals. The memory targets keep heap plus GPU memory under 400 MB, well under the 1 GB that is free.
 
 ## How to work with it
 

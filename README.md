@@ -15,8 +15,8 @@ Two devices come with it: a Samsung Galaxy M02s (Adreno 506) and an Intel UHD 60
 ```bash
 bash scripts/setup.sh
 npm run selftest
-node scripts/profile.mjs --url https://shade-verse.vercel.app --device phone --actions examples/shade-verse-phone.json --out results/sv-phone
-node scripts/estimate.mjs --run results/sv-phone   # estimated device FPS range
+node scripts/profile.mjs --url <page> --device phone --out results/phone-run
+node scripts/estimate.mjs --run results/phone-run   # estimated device FPS range
 ```
 
 **Main limit:** the cloud has no GPU, so WebGL runs in software (SwiftShader). Counted work (draw calls, triangles, uploads, textures, downloads, heap) is exact. The cloud's own FPS says nothing about the device.

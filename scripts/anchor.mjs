@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Save one REAL FPS reading from the device, to correct future estimates.
-// Read the FPS the game shows on the device (Shade Verse: add ?debug to the URL) in the same scene and
+// Read the FPS the game shows on the device (its own FPS overlay or DevTools) in the same scene and
 // quality tier as the cloud run, then:
 //   node scripts/anchor.mjs --device phone --estimate results/<dir>/estimate.json --fps 22 [--where "city, after combat"]
 // The correction k = real frame time / estimated frame time is saved in the profile as fpsAnchor.

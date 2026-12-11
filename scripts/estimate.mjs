@@ -176,7 +176,7 @@ export function renderEstimate(e, meta) {
   L.push('## How to make it real');
   L.push('');
   L.push('1. Open https://shifatmasud.github.io/shade-device-lab/ on the device, tap Run, and save the result with `node scripts/calibrate-apply.mjs <device> \'<JSON>\'`. This replaces the guesses with measured CPU and GPU costs.');
-  L.push('2. Read the FPS the game shows on the device (for Shade Verse: add `?debug`) in the same scene, then run `node scripts/anchor.mjs --device <device> --estimate <this folder>/estimate.json --fps <number>`.');
+  L.push('2. Read the FPS the game shows on the device (its own FPS overlay or DevTools) in the same scene, then run `node scripts/anchor.mjs --device <device> --estimate <this folder>/estimate.json --fps <number>`.');
   return L.join('\n') + '\n';
 }
 
