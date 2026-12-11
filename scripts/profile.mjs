@@ -201,6 +201,9 @@ async function main() {
     console.log(`[${((Date.now() - tNav) / 1000).toFixed(1)}s] ${name}`);
   };
   const touch = async (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+  // Points in an actions file can be fractions (0 to 1) of the profile's real viewport, so scripts follow profiles/*.json.
+  const vp = profile.emulation.viewport;
+  const P = (pt) => (pt[0] <= 1 && pt[1] <= 1 ? [Math.round(pt[0] * vp.width), Math.round(pt[1] * vp.height)] : pt);
   async function runStep(s) {
     if (s.wait) return sleep(s.wait);
     if (s.mark) return mark(s.mark);
@@ -208,12 +211,12 @@ async function main() {
     if (s.down) return page.keyboard.down(s.down);
     if (s.up) return page.keyboard.up(s.up);
     if (s.hold) { const keys = [].concat(s.hold.key || s.hold.keys); for (const k of keys) await page.keyboard.down(k); await sleep(s.hold.ms || 1000); for (const k of keys.reverse()) await page.keyboard.up(k); return; }
-    if (s.click) return page.mouse.click(s.click[0], s.click[1]);
+    if (s.click) { const [x, y] = P(s.click); return page.mouse.click(x, y); }
     if (s.clickText) return page.getByText(s.clickText, { exact: false }).first().click({ timeout: s.timeout || 15000 });
-    if (s.tap) return page.touchscreen.tap(s.tap[0], s.tap[1]);
-    if (s.mouseDrag) { const d = s.mouseDrag; await page.mouse.move(d.from[0], d.from[1]); await page.mouse.down(); await page.mouse.move(d.to[0], d.to[1], { steps: d.steps || 10 }); await sleep(d.holdMs || 0); return page.mouse.up(); }
+    if (s.tap) { const [x, y] = P(s.tap); return page.touchscreen.tap(x, y); }
+    if (s.mouseDrag) { const d = { ...s.mouseDrag, from: P(s.mouseDrag.from), to: P(s.mouseDrag.to) }; await page.mouse.move(d.from[0], d.from[1]); await page.mouse.down(); await page.mouse.move(d.to[0], d.to[1], { steps: d.steps || 10 }); await sleep(d.holdMs || 0); return page.mouse.up(); }
     if (s.touchDrag) {
-      const d = s.touchDrag, steps = d.steps || 10;
+      const d = { ...s.touchDrag, from: P(s.touchDrag.from), to: P(s.touchDrag.to) }, steps = d.steps || 10;
       await touch('touchStart', d.from[0], d.from[1]);
       for (let i = 1; i <= steps; i++) { await touch('touchMove', d.from[0] + ((d.to[0] - d.from[0]) * i) / steps, d.from[1] + ((d.to[1] - d.from[1]) * i) / steps); await sleep(16); }
       await sleep(d.holdMs || 0);

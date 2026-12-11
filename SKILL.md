@@ -110,9 +110,9 @@ A JSON list of steps, run in order. A `mark` starts a new phase in the report. P
 | key press | `{"press": "Space"}` |
 | hold keys | `{"hold": {"keys": ["KeyW", "KeyL"], "ms": 3000}}` |
 | key down / up | `{"down": "KeyW"}`, `{"up": "KeyW"}` |
-| click / tap | `{"click": [x, y]}`, `{"tap": [x, y]}` |
+| click / tap | `{"click": [x, y]}`, `{"tap": [x, y]}`. Values from 0 to 1 are fractions of the profile's viewport (`{"tap": [0.5, 0.5]}` is the center), so one script fits the real device size in `profiles/`. |
 | click text | `{"clickText": "Play"}` |
-| touch drag | `{"touchDrag": {"from": [90, 640], "to": [90, 560], "holdMs": 3000}}` |
+| touch drag | `{"touchDrag": {"from": [0.22, 0.7], "to": [0.22, 0.61], "holdMs": 3000}}` |
 | mouse drag | `{"mouseDrag": {"from": [x, y], "to": [x, y]}}` |
 | wait for code | `{"waitFor": "document.querySelector('canvas')", "timeout": 60000}` |
 | repeat | `{"repeat": {"times": 5, "steps": [...]}}` |
