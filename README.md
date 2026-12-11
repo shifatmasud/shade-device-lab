@@ -19,6 +19,8 @@ node scripts/profile.mjs --url <page> --device phone --out results/phone-run
 node scripts/estimate.mjs --run results/phone-run   # estimated device FPS range
 ```
 
+**Local preview:** `--url http://localhost:5173` (or a `file://` build) works when the tool runs on the same machine. Add `--network off` for local runs.
+
 **Main limit:** the cloud has no GPU, so WebGL runs in software (SwiftShader). Counted work (draw calls, triangles, uploads, textures, downloads, heap) is exact. The cloud's own FPS says nothing about the device.
 
 **Estimated vs measured FPS:** `scripts/estimate.mjs` gives an **estimated** FPS range for the device. It splits each frame into shading, draw calls, triangles, uploads and CPU, and prices each part with the device's costs (spec-based guesses until the device check page is run on the device). It is labeled ESTIMATE with a confidence. Only a reading on the device itself is **measured** FPS. `scripts/anchor.mjs` saves one real reading to correct later estimates. Battery, heat and real memory pressure are not measured.

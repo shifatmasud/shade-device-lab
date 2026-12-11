@@ -75,6 +75,9 @@ node scripts/profile.mjs --url <page> --device phone \
 node scripts/profile.mjs --url <page> --device desktop --hold 30
 ```
 
+Local preview works too. Run the tool on the same machine as your dev server and pass its address, or a built file:
+`--url http://localhost:5173`, `--url file:///path/to/dist/index.html`. Add `--network off` to skip the slow-network emulation for local runs. The self-test itself runs on a local file this way.
+
 Output goes to `results/<device>-<time>/`:
 
 - `report.md`: scorecard, phases, load, GPU work, memory, slow scripts, limits
