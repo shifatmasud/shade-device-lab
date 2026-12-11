@@ -58,8 +58,8 @@
   },
   "emulation": {
     "viewport": {
-      "width": 980,
-      "height": 1869
+      "width": 411,
+      "height": 784
     },
     "viewportIsEstimate": false,
     "screen": {
@@ -83,16 +83,16 @@
       "hardwareConcurrency": 8,
       "deviceMemory": 4
     },
-    "viewportNote": "The export gives the screen (412 x 915). Chrome bars take some of it, so 412 x 800 is a guess. Run the device check page to get the real size."
+    "viewportNote": "Real visible viewport 411 x 784, measured by the device check page on 2026-12-11 with Chrome Desktop site off. An earlier 980 x 1869 reading came from Desktop site being on."
   },
   "calibration": {
-    "benchMs": 858.2,
+    "benchMs": 863,
     "benchRuns": [
-      853.9,
-      858.2,
-      863.1
+      857.2,
+      863,
+      866.6
     ],
-    "measuredAt": "2026-12-05T00:16:28.638Z"
+    "measuredAt": "2026-12-11T06:34:15.913Z"
   },
   "targets": {
     "note": "Starting targets. Change them to fit the project. The device has about 1 GB of free RAM, so the page should stay well under that.",
@@ -114,7 +114,7 @@
     "gpu": {
       "drawCallsP95": 150,
       "trianglesP95": 250000,
-      "maxCanvasPixels": 1831620,
+      "maxCanvasPixels": 322224,
       "programs": 60,
       "shaderLinkMs": 2000
     },
@@ -143,12 +143,12 @@
   "gpuCalibration": {
     "source": "measured on the real device (docs/gpubench.js)",
     "renderer": "ANGLE (Qualcomm, Adreno (TM) 506, OpenGL ES 3.2)",
-    "measuredAt": "2026-12-05T00:16:28.634Z",
+    "measuredAt": "2026-12-11T06:34:15.911Z",
     "coefficients": {
-      "msPerRefMP": 10.848,
-      "msPerMTri": 7.4375,
-      "msPerDraw": 0.0095,
-      "msPerUploadMB": 2.1234
+      "msPerRefMP": 10.7288,
+      "msPerMTri": 7.3281,
+      "msPerDraw": 0.0102,
+      "msPerUploadMB": 2.0547
     }
   }
 }
